@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05080d">
+<link rel="manifest" href="manifest.webmanifest">
+<title>PnL Ledger IDR</title>
+<style>
+:root{--bg:#05080d;--panel:#101a2a;--panel2:#0b1421;--line:#263142;--muted:#98a2b3;--text:#edf2f7;--green:#42df91;--red:#ff535b;--cyan:#48d9df;--radius:19px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:92px}
+button,input,select{font:inherit}button{cursor:pointer;color:inherit;border:0}
+.app{max-width:920px;margin:auto;padding:22px 18px 30px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 22px}.brand{font-size:27px;font-weight:800;letter-spacing:-1px}.top-actions{display:flex;gap:10px}.iconbtn{background:transparent;color:#dbe3ee;font-size:22px;padding:7px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #293241;margin-bottom:18px}.tab{background:none;color:#929baa;padding:12px 4px;font-weight:700;border-bottom:3px solid transparent}.tab.active{color:var(--green);border-color:var(--green)}
+.balance{display:flex;justify-content:space-between;align-items:center;padding:5px 6px 14px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line);margin-bottom:18px}.balance strong{color:#f4c64e;font-size:18px;margin-left:8px}.monthnav{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 18px}.monthnav button{background:none;font-size:26px;color:#e8edf5}.monthnav h2{font-size:21px;margin:0}
+.summary{display:grid;grid-template-columns:1fr 2.3fr;gap:16px;background:linear-gradient(120deg,#111d30,#101a2b);padding:16px 20px;border-radius:var(--radius);margin-bottom:17px}
+.total{border-right:1px solid #28364a;padding-right:12px}.small{color:var(--muted);font-size:13px;font-weight:650}.total .amount{font-size:clamp(23px,5vw,38px);font-weight:850;color:var(--green);letter-spacing:-1px;margin-top:3px}.goalhead{display:flex;justify-content:space-between;align-items:center}.goalhead button{background:none;color:var(--cyan);font-size:20px}.progress{height:9px;background:#3b4658;border-radius:20px;overflow:hidden;margin:8px 0 5px}.bar{height:100%;width:0;background:linear-gradient(90deg,#45d98c,#34c7b6);border-radius:20px}.goalfoot{display:flex;justify-content:space-between;color:var(--green);font-size:13px;font-weight:700}
+.controls{display:flex;justify-content:space-between;align-items:center;margin:15px 3px 14px;gap:10px}.plain-select{background:transparent;color:var(--cyan);font-weight:750;border:0;outline:none}.plain-select option{background:#111a29}.weekdays,.calendar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.weekdays{text-align:center;color:#929baa;font-weight:700;font-size:13px;margin-bottom:8px}.day{min-height:111px;background:#0b1522;border:1px solid #0e1a29;border-radius:17px;padding:9px 8px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;min-width:0}.day.empty{visibility:hidden}.day.profit{background:#17643d;border-color:#17643d}.day.loss{background:#9b1e24;border-color:#9b1e24}.day .date{font-size:14px;color:#d7e0eb}.day .pnl{text-align:center;font-weight:800;font-size:14px;overflow-wrap:anywhere}.day .count{text-align:center;font-size:11px;color:#e3e9ef}.day.neutral .pnl{color:#7d8999}.day.profit .pnl,.day.loss .pnl{color:#fff}
+.section{margin-top:26px}.section h3{font-size:18px;margin:0 0 14px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--panel2);border:1px solid #1a2738;border-radius:15px;padding:15px}.stat .v{font-size:22px;font-weight:800;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(16,25,29,.96);backdrop-filter:blur(15px);border-top:1px solid #1b2b2a;display:grid;grid-template-columns:repeat(4,1fr);padding:9px max(12px,calc((100vw - 900px)/2)) calc(8px + env(safe-area-inset-bottom));z-index:5}.nav{background:none;color:#929baa;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;font-size:12px}.nav span:first-child{font-size:23px}.nav.active{color:#f4f7fa}.nav.active span:first-child{background:#1d3931;border-radius:30px;padding:5px 24px}
+.page{display:none}.page.active{display:block}
+.primary{background:var(--green);color:#052014;border-radius:12px;padding:11px 15px;font-weight:800}.secondary{background:#1b293b;color:#e8edf5;border-radius:12px;padding:10px 13px;font-weight:700}.danger{background:#8d2028;color:white}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}.modal.show{display:flex}.dialog{background:#111c2b;border:1px solid #2a3b50;border-radius:20px;padding:20px;width:min(100%,420px);box-shadow:0 20px 80px #000}.dialog h3{margin:0 0 16px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field select{background:#08111d;color:white;border:1px solid #304057;border-radius:10px;padding:12px;width:100%;outline:none}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.table{width:100%;border-collapse:collapse}.table td,.table th{padding:12px 8px;border-bottom:1px solid #263244;text-align:left}.table th{color:var(--muted);font-size:12px}
+.emptymsg{padding:25px;text-align:center;color:var(--muted);background:var(--panel2);border-radius:15px}
+@media(max-width:520px){.app{padding:17px 12px 25px}.brand{font-size:24px}.summary{padding:13px;gap:10px;grid-template-columns:1fr 1.55fr}.total .amount{font-size:25px}.day{min-height:91px;padding:7px 5px;border-radius:14px}.day .pnl{font-size:12px}.day .date{font-size:12px}.weekdays{font-size:11px}.calendar,.weekdays{gap:5px}.monthnav h2{font-size:18px}.controls{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand">PnL Ledger</div><div class="top-actions"><button class="iconbtn" id="notifyBtn" title="Notifikasi">♧</button><button class="iconbtn" id="settingsBtn" title="Pengaturan">☷</button></div></header>
+<div class="tabs" id="rangeTabs"><button class="tab" data-range="week">Week</button><button class="tab active" data-range="month">Month</button><button class="tab" data-range="year">Year</button><button class="tab" data-range="all">All time</button></div>
+<div class="balance"><span>BALANCE <strong id="balance">—</strong></span><span>● <span id="accountLabel">Main Account</span> · Local data</span></div>
+<div class="monthnav"><button id="prev">‹</button><h2 id="periodTitle">December 2026</h2><button id="next">›</button></div>
+<div class="summary">
+ <div class="total"><div class="small">Total P&amp;L</div><div class="amount" id="totalPnl">Rp0</div></div>
+ <div><div class="goalhead"><span class="small">Monthly goal</span><button id="editGoal" title="Ubah target">✎</button></div><div class="progress"><div class="bar" id="goalBar"></div></div><div class="goalfoot"><span id="goalCurrent">Rp0</span><span id="goalTarget">Rp1.000.000</span></div></div>
+</div>
+<div class="controls"><label>Weekends: <select id="weekends" class="plain-select"><option value="off">OFF</option><option value="on">ON</option></select></label><select id="accountSelect" class="plain-select"></select></div>
+<section class="page active" id="calendarPage">
+ <div class="weekdays" id="weekdayHead"><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div></div>
+ <div class="calendar" id="calendar"></div>
+</section>
+<section class="page" id="analyticsPage">
+ <div class="section"><h3>Performance overview</h3><div class="cards" id="stats"></div></div>
+ <div class="section"><h3>Daily P&amp;L history</h3><div style="overflow:auto"><table class="table"><thead><tr><th>Date</th><th>Trades</th><th>Net P&amp;L</th></tr></thead><tbody id="history"></tbody></table></div></div>
+</section>
+<section class="page" id="importPage">
+ <div class="section"><h3>Data management</h3><p class="small">Data tersimpan di browser perangkat ini. Export backup secara berkala agar data tidak hilang saat cache/browser dibersihkan.</p><div class="row"><button class="primary" id="exportBtn">Export JSON</button><button class="secondary" id="csvBtn">Export CSV</button></div><div class="field"><label>Import backup JSON</label><input type="file" id="importFile" accept=".json,application/json"></div></div>
+</section>
+<section class="page" id="settingsPage">
+ <div class="section"><h3>Settings</h3><div class="field"><label>Nama akun</label><input id="newAccount" placeholder="Nama akun baru"></div><button class="primary" id="addAccount">Tambah akun</button><div class="field"><label>Saldo awal (IDR)</label><input type="number" id="startingBalance" min="0" step="1000"></div><button class="secondary" id="saveBalance">Simpan saldo awal</button><p class="small">Mata uang aplikasi: IDR (Rupiah). Seluruh data disimpan secara lokal pada browser.</p><button class="secondary danger" id="clearData">Hapus seluruh data</button></div>
+</section>
+</div>
+<nav class="bottom"><button class="nav active" data-page="calendarPage"><span>▦</span>Calendar</button><button class="nav" data-page="analyticsPage"><span>⌁</span>Analytics</button><button class="nav" data-page="importPage"><span>⇩</span>Import</button><button class="nav" data-page="settingsPage"><span>⚙</span>Settings</button></nav>
+<div class="modal" id="entryModal"><div class="dialog"><h3 id="entryTitle">Tambah P&amp;L harian</h3><div class="small" id="entryDate"></div><div class="field"><label>Profit / Loss (IDR) — profit positif, loss negatif</label><input type="number" id="entryAmount" step="1" placeholder="Contoh: 250000 atau -150000"></div><div class="field"><label>Jumlah transaksi</label><input type="number" id="entryTrades" min="0" step="1" value="1"></div><div class="field"><label>Catatan (opsional)</label><input id="entryNote" placeholder="Contoh: XAUUSD scalping"></div><div class="dialog-actions"><button class="secondary danger" id="deleteEntry">Hapus</button><button class="secondary" id="cancelEntry">Batal</button><button class="primary" id="saveEntry">Simpan</button></div></div></div>
+<div class="modal" id="goalModal"><div class="dialog"><h3>Target profit bulanan</h3><div class="field"><label>Target (IDR)</label><input type="number" id="goalInput" min="0" step="10000"></div><div class="dialog-actions"><button class="secondary" id="cancelGoal">Batal</button><button class="primary" id="saveGoal">Simpan</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0), short=n=>{let v=Number(n)||0;return (v<0?'-':'')+'Rp'+Math.abs(v).toLocaleString('id-ID')};
+const today=new Date();let viewDate=new Date(today.getFullYear(),today.getMonth(),1),range='month',activePage='calendarPage',selectedDate='',editing=false;
+let db=JSON.parse(localStorage.getItem('pnlLedgerIDR')||'null')||{entries:{},accounts:['Main Account'],account:'Main Account',goal:1000000,balance:0,weekends:'off'};
+function save(){localStorage.setItem('pnlLedgerIDR',JSON.stringify(db))}
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(k){let [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
+function monthName(d){return d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}
+function entries(){return Object.entries(db.entries).filter(([k,v])=>v.account===db.account)}
+function periodKeys(){let now=new Date(),start,end;if(range==='month'){start=new Date(viewDate.getFullYear(),viewDate.getMonth(),1);end=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,0)}else if(range==='year'){start=new Date(viewDate.getFullYear(),0,1);end=new Date(viewDate.getFullYear(),11,31)}else if(range==='week'){let n=new Date(viewDate);let day=(n.getDay()+6)%7;start=new Date(n);start.setDate(n.getDate()-day);end=new Date(start);end.setDate(start.getDate()+6)}else{let all=entries().map(([k])=>parse(k));start=all.length?new Date(Math.min(...all)):new Date(now.getFullYear(),0,1);end=all.length?new Date(Math.max(...all)):now}return {start,end}}
+function render(){
+ $('accountLabel').textContent=db.account;$('weekends').value=db.weekends;
+ $('accountSelect').innerHTML=db.accounts.map(a=>`<option ${a===db.account?'selected':''}>${escapeHtml(a)}</option>`).join('');
+ let title=range==='month'?monthName(viewDate):range==='year'?String(viewDate.getFullYear()):range==='week'?'Minggu '+periodKeys().start.toLocaleDateString('id-ID',{day:'numeric',month:'short'}):'All time';
+ $('periodTitle').textContent=title;
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.range===range));
+ let {start,end}=periodKeys(),rows=entries().filter(([k])=>parse(k)>=start&&parse(k)<=end),sum=rows.reduce((a,[k,v])=>a+Number(v.amount||0),0);
+ $('totalPnl').textContent=fmt(sum);$('totalPnl').style.color=sum<0?'var(--red)':'var(--green)';
+ let monthRows=entries().filter(([k])=>parse(k).getMonth()===viewDate.getMonth()&&parse(k).getFullYear()===viewDate.getFullYear()),monthly=monthRows.reduce((a,[k,v])=>a+Number(v.amount||0),0),pct=db.goal>0?Math.max(0,Math.min(100,monthly/db.goal*100)):0;
+ $('goalBar').style.width=pct+'%';$('goalCurrent').textContent=short(monthly);$('goalTarget').textContent=short(db.goal);
+ $('balance').textContent=fmt(Number(db.balance||0)+entries().reduce((a,[k,v])=>a+Number(v.amount||0),0));
+ renderCalendar();renderAnalytics();
+}
+function renderCalendar(){
+ let cal=$('calendar');cal.innerHTML='';let d0=new Date(viewDate.getFullYear(),viewDate.getMonth(),1),last=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,0),weekend=db.weekends==='on';
+ $('weekdayHead').innerHTML=(weekend?['SUN','MON','TUE','WED','THU','FRI','SAT']:['MON','TUE','WED','THU','FRI']).map(x=>`<div>${x}</div>`).join('');
+ let cols=weekend?7:5;cal.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+ let offset=weekend?d0.getDay():(d0.getDay()+6)%7;
+ // Weekday-only calendar compresses weekends; pad only to align the first weekday.
+ for(let i=0;i<offset;i++){let e=document.createElement('div');e.className='day empty';cal.append(e)}
+ for(let day=1;day<=last.getDate();day++){let d=new Date(viewDate.getFullYear(),viewDate.getMonth(),day),dow=d.getDay();if(!weekend&&(dow===0||dow===6))continue;
+ let k=key(d),v=db.entries[k],same=v&&v.account===db.account,amount=same?Number(v.amount):null,el=document.createElement('button');el.className='day '+(same?(amount>0?'profit':amount<0?'loss':'neutral'):'neutral');
+ el.innerHTML=`<span class="date">${day}</span><span class="pnl">${same?((amount>0?'+':'')+short(amount)):'-'}</span><span class="count">${same?(v.trades||0)+' transaksi':''}</span>`;el.addEventListener('click',()=>openEntry(k));cal.append(el)}
+}
+function renderAnalytics(){
+ let rows=entries().sort((a,b)=>b[0].localeCompare(a[0])),sum=rows.reduce((a,[k,v])=>a+Number(v.amount||0),0),wins=rows.filter(([k,v])=>v.amount>0),losses=rows.filter(([k,v])=>v.amount<0),trades=rows.reduce((a,[k,v])=>a+Number(v.trades||0),0),winrate=rows.length?wins.length/rows.length*100:0;
+ $('stats').innerHTML=[['Net P&L',fmt(sum),sum>=0?'green':'red'],['Hari profit',wins.length,'green'],['Hari loss',losses.length,'red'],['Win day rate',winrate.toFixed(1)+'%',''],['Total transaksi',trades,''],['Rata-rata / hari',fmt(rows.length?sum/rows.length:0),'']].map(x=>`<div class="stat"><div class="small">${x[0]}</div><div class="v ${x[2]}">${x[1]}</div></div>`).join('');
+ $('history').innerHTML=rows.length?rows.map(([k,v])=>`<tr><td>${parse(k).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}</td><td>${v.trades||0}</td><td class="${v.amount>=0?'green':'red'}">${fmt(v.amount)}</td></tr>`).join(''):'<tr><td colspan="3">Belum ada data.</td></tr>';
+}
+function openEntry(k){selectedDate=k;let v=db.entries[k],same=v&&v.account===db.account;$('entryTitle').textContent=same?'Edit P&L harian':'Tambah P&L harian';$('entryDate').textContent=parse(k).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('entryAmount').value=same?v.amount:'';$('entryTrades').value=same?v.trades:1;$('entryNote').value=same?v.note||'':'';$('deleteEntry').style.display=same?'':'none';$('entryModal').classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{range=b.dataset.range;render()});
+$('prev').onclick=()=>{let n=range==='year'?12:range==='week'?7:1;viewDate.setDate(1);viewDate.setMonth(viewDate.getMonth()-n);render()};
+$('next').onclick=()=>{let n=range==='year'?12:range==='week'?7:1;viewDate.setDate(1);viewDate.setMonth(viewDate.getMonth()+n);render()};
+$('weekends').onchange=e=>{db.weekends=e.target.value;save();render()};
+$('accountSelect').onchange=e=>{db.account=e.target.value;save();render()};
+$('saveEntry').onclick=()=>{let amount=Number($('entryAmount').value);if(!$('entryAmount').value||!Number.isFinite(amount))return alert('Masukkan nilai P&L.');db.entries[selectedDate]={account:db.account,amount,trades:Math.max(0,Number($('entryTrades').value)||0),note:$('entryNote').value};save();closeModal('entryModal');render()};
+$('deleteEntry').onclick=()=>{if(confirm('Hapus catatan P&L tanggal ini?')){delete db.entries[selectedDate];save();closeModal('entryModal');render()}};
+$('cancelEntry').onclick=()=>closeModal('entryModal');
+$('editGoal').onclick=()=>{$('goalInput').value=db.goal;$('goalModal').classList.add('show')};
+$('cancelGoal').onclick=()=>closeModal('goalModal');$('saveGoal').onclick=()=>{db.goal=Math.max(0,Number($('goalInput').value)||0);save();closeModal('goalModal');render()};
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{activePage=b.dataset.page;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===activePage));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n===b));document.querySelectorAll('.tabs,.balance,.monthnav,.summary,.controls').forEach(e=>e.style.display=activePage==='calendarPage'?'':'none')});
+$('settingsBtn').onclick=()=>document.querySelector('[data-page="settingsPage"]').click();
+$('addAccount').onclick=()=>{let n=$('newAccount').value.trim();if(n&&!db.accounts.includes(n)){db.accounts.push(n);db.account=n;$('newAccount').value='';save();render()}};
+$('saveBalance').onclick=()=>{db.balance=Number($('startingBalance').value)||0;save();render();alert('Saldo awal disimpan.')};
+$('startingBalance').value=db.balance||0;
+$('clearData').onclick=()=>{if(confirm('Hapus seluruh catatan dan pengaturan aplikasi? Tindakan ini tidak dapat dibatalkan.')){localStorage.removeItem('pnlLedgerIDR');location.reload()}};
+$('exportBtn').onclick=()=>download('pnl-ledger-idr-backup.json',JSON.stringify(db,null,2),'application/json');
+$('csvBtn').onclick=()=>{let csv='Tanggal,Akun,Profit Loss IDR,Jumlah Transaksi,Catatan\n'+Object.entries(db.entries).map(([k,v])=>[k,v.account,v.amount,v.trades,'"'+String(v.note||'').replace(/"/g,'""')+'"'].join(',')).join('\n');download('pnl-ledger-idr.csv',csv,'text/csv')};
+function download(name,data,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.entries||!x.accounts)throw Error();if(confirm('Import akan mengganti data yang ada. Lanjutkan?')){db=x;save();render();alert('Import berhasil.')}}catch(err){alert('File backup tidak valid.')}e.target.value=''};
+$('notifyBtn').onclick=()=>alert('Notifikasi browser dapat ditambahkan jika aplikasi dipasang dan izin notifikasi diaktifkan.');
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>

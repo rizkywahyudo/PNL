@@ -1,0 +1,10 @@
+{
+  "name": "PnL Ledger IDR",
+  "short_name": "PnL Ledger",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#05080d",
+  "theme_color": "#05080d",
+  "description": "Trading profit and loss ledger in Indonesian Rupiah",
+  "icons": []
+}
